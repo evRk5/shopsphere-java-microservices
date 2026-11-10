@@ -1,0 +1,37 @@
+### List catalog products
+GET http://localhost:8081/api/products
+
+### Inspect available stock
+GET http://localhost:8082/api/inventory/KB-1001
+
+### Set available stock
+PUT http://localhost:8082/api/inventory/KB-1001
+Content-Type: application/json
+
+{
+  "quantity": 100
+}
+
+### Create an order (prices are loaded from the catalog service)
+POST http://localhost:8083/api/orders
+Content-Type: application/json
+
+{
+  "customerEmail": "demo@example.com",
+  "items": [
+    { "sku": "KB-1001", "quantity": 1 },
+    { "sku": "MS-2001", "quantity": 2 }
+  ]
+}
+
+### Get one order (replace the UUID)
+GET http://localhost:8083/api/orders/00000000-0000-0000-0000-000000000000
+
+### List notifications, optionally filtered by orderId
+GET http://localhost:8084/api/notifications
+
+### Health checks
+GET http://localhost:8081/actuator/health
+GET http://localhost:8082/actuator/health
+GET http://localhost:8083/actuator/health
+GET http://localhost:8084/actuator/health

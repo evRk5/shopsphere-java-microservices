@@ -1,0 +1,49 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/order_db}
+    username: ${SPRING_DATASOURCE_USERNAME:shop_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:shop_password}
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 10
+      properties:
+        enable.idempotence: true
+        spring.json.add.type.headers: false
+services:
+  catalog-url: ${CATALOG_SERVICE_URL:http://localhost:8081}
+  inventory-url: ${INVENTORY_SERVICE_URL:http://localhost:8082}
+app:
+  kafka:
+    topics:
+      order-created: ${ORDER_CREATED_TOPIC:orders.created.v1}
+  outbox:
+    fixed-delay-ms: ${OUTBOX_FIXED_DELAY_MS:1000}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+info:
+  app:
+    name: order-service
+    description: Order orchestration, inventory saga, and transactional Kafka outbox

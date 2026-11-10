@@ -1,0 +1,68 @@
+{
+  "info": {
+    "name": "ShopSphere Microservices",
+    "description": "REST smoke tests for catalog, inventory, orders, and notifications.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "catalogUrl", "value": "http://localhost:8081" },
+    { "key": "inventoryUrl", "value": "http://localhost:8082" },
+    { "key": "ordersUrl", "value": "http://localhost:8083" },
+    { "key": "notificationsUrl", "value": "http://localhost:8084" },
+    { "key": "orderId", "value": "00000000-0000-0000-0000-000000000000" }
+  ],
+  "item": [
+    {
+      "name": "Catalog",
+      "item": [
+        { "name": "List products", "request": { "method": "GET", "url": "{{catalogUrl}}/api/products" } },
+        { "name": "Get product by SKU", "request": { "method": "GET", "url": "{{catalogUrl}}/api/products/sku/KB-1001" } }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        { "name": "List inventory", "request": { "method": "GET", "url": "{{inventoryUrl}}/api/inventory" } },
+        { "name": "Get keyboard stock", "request": { "method": "GET", "url": "{{inventoryUrl}}/api/inventory/KB-1001" } }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const result = pm.response.json();",
+                  "  pm.collectionVariables.set('orderId', result.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerEmail\": \"demo@example.com\",\n  \"items\": [\n    { \"sku\": \"KB-1001\", \"quantity\": 1 },\n    { \"sku\": \"MS-2001\", \"quantity\": 2 }\n  ]\n}"
+            },
+            "url": "{{ordersUrl}}/api/orders"
+          }
+        },
+        { "name": "Get created order", "request": { "method": "GET", "url": "{{ordersUrl}}/api/orders/{{orderId}}" } }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        { "name": "Get notifications for created order", "request": { "method": "GET", "url": "{{notificationsUrl}}/api/notifications?orderId={{orderId}}" } }
+      ]
+    }
+  ]
+}
